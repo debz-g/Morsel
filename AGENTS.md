@@ -1,0 +1,98 @@
+# Katori — project guide
+
+Katori is a personal, offline-first calorie journal for Indian food. The only user is Debayan: a
+Bengali living in Bengaluru, 186 cm, 117 kg, 25, with a 2,155 kcal daily target. Bengali home food
+and Bengaluru street/restaurant/pub food are first-class; packaged barcode lookup is the only
+network feature.
+
+## Stack
+
+- Kotlin + Jetpack Compose, Material 3 underneath Bedrock
+- AGP 9.2.1, Kotlin 2.2.10, Compose BOM 2026.02.01, compile/target SDK 36.1, min SDK 31
+- Bedrock `dev.redfox:bedrock` 0.2.0, Haze 1.7.2
+- Hilt 2.59.2, Room 2.7.1 with KSP and exported schemas, DataStore Preferences
+- Google code scanner 16.1.0 (no camera permission), Open Food Facts REST v2
+- Package `dev.redfox.katori`, app name "Katori"
+
+## Commands
+
+```bash
+./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest
+./gradlew :app:lintDebug
+./gradlew :app:assembleRelease
+./gradlew :app:installDebug
+```
+
+JDK 17+. `local.properties` is gitignored. Bedrock is fetched from its GitHub Pages Maven repo;
+`-PlocalBedrock` builds against `../Bedrock`. Release is minified with R8 and falls back to the
+debug signing key because there is no upload keystore yet.
+
+## Architecture
+
+- `data/local` — Room entities, DAOs, database (`version = 1`, `exportSchema = true`).
+- `data/repository` — maps Room/DataStore/network to domain models. Room rows read through `Flow`.
+- `data/remote/OpenFoodFactsClient.kt` — the only network call; parses `energy-kcal_100g`,
+  `energy-kcal_serving`, `serving_quantity`, and kJ fallbacks.
+- `data/seed/FoodSeed.kt` — 165 rows. Inserted in `DatabaseModule` on database creation.
+- `domain` — pure models and interfaces. `dayStatus()` is the calendar's single source of truth.
+- `presentation` — one package per screen with a stateless screen, `XViewModel`, and immutable UI
+  state where useful. Search filtering and calendar status are pure functions and unit-tested.
+- `di` — Hilt modules.
+
+Screens are stateless; navigation lives in `presentation/navigation/KatoriApp.kt`. Effects
+(toasts, navigation intent) go through `Channel` + `receiveAsFlow`. Use `hiltViewModel()`.
+
+## Product invariants
+
+- Target default is **2,155 kcal**. Profile is DataStore-backed; `startEpochDay` is set once at
+  onboarding and never rewritten.
+- Calendar: green when logged and `kcal <= target`; amber when logged and over; red when past and
+  unlogged; today with no food is **open**, not red; future and pre-start days are neutral.
+- One aura surface per screen. Today owns the drifting `AuraCard`; nowhere else drifts.
+- The signature component is `ui/components/KatoriRing.kt`: ticked radial gauge, gliding arc.
+  It is a design decision, not a chart library. Keep it token-driven.
+- Numbers use tabular styles (`numeral`, `figure`, `figureLarge`); all UI copy is sentence case.
+- No glows, no bouncy springs, no ripples. Use Bedrock `pressable`, `BrMotion`, `BrShapes`,
+  `BrSpacing`, and `BedrockTheme.colors`; do not hard-code a hex or a magic animation.
+- Sheets and dialogs are Bedrock overlays. Keep them composed and drive `visible`.
+
+## Data traps
+
+- The seed is inserted **only on database creation**. If you add rows to `FoodSeed` after an install
+  exists, bump the Room version and add a migration/seed step; do not rely on reinstall.
+- `barcode` has a unique index. Seeded barcodes must stay unique. A scanned product is cached as a
+  normal `foods` row with `source = "Open Food Facts"`.
+- Logs snapshot `foodName`, `servingLabel`, and `caloriesPerServing`; editing a library food must not
+  silently rewrite history.
+- Deleting a log is permanent. There is no undo. Keep the confirm affordance light but clear.
+- Restaurant/home values must stay marked `isEstimate = true`; labelled packaged values may be
+  `false`. Do not present an estimate as a measurement.
+
+## Barcode / network
+
+- `INTERNET` is used only for `world.openfoodfacts.org`. No analytics, no ads, no account.
+- Google code scanner handles the camera UI; Katori does not request `CAMERA`.
+- Lookups run on `Dispatchers.IO`; cancellation must not be swallowed.
+- If Open Food Facts has no product or no usable calories, the UI offers "add from label" rather
+  than inventing a number.
+- Offline behaviour: cached products resolve from Room; uncached ones show a recoverable error.
+
+## Design sources
+
+See `docs/DESIGN.md`. Bedrock is the system; 60fps's free Runmo readiness/days interactions
+contributed the single-instrument gauge and the big-number stepper. Lucide contributes the line-icon
+grammar. Do not copy paid or FFL assets. No third-party brand logos.
+
+## Verification
+
+Before claiming a change is done:
+
+```bash
+./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+./gradlew :app:assembleRelease
+```
+
+Then install on the connected Samsung S23 and look at Today, Search, the add/edit sheets, Calendar,
+and You at normal and 200% font. Do not use an emulator. If no device is attached, say so instead of
+claiming the UI was seen.

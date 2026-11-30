@@ -1,0 +1,80 @@
+# Katori
+
+A quiet calorie journal for Indian food, built for one person: a Bengali in Bengaluru with a
+**2,155 kcal** daily target.
+
+Katori does two things and tries to do them well:
+
+1. **Find the calories.** 165 Indian foods across Bengali home cooking, Bengaluru plates, street
+   and chaat, restaurant and pub food, packaged labels, and basics. Search by English, Bengali,
+   Hindi, or Kannada names. Every row carries its source and whether it is an estimate.
+2. **Track the day.** Add a portion to breakfast, lunch, snacks, or dinner. Watch one big number
+   and a ring. Look back at a calendar where green is at-or-below target, amber is over, red is a
+   missed day, and today is open rather than failed.
+
+## What is in the app
+
+- **Today** — the remaining (or over) calories, a radial katori gauge, four meal groups, and an
+  edit sheet for any entry.
+- **Find food** — search, filters for each shelf, recent foods, a curated starting set, custom
+  foods, and barcode scanning for packaged products.
+- **Calendar** — a real month grid, this month's on-target / over / missed counts, and the entries
+  for any selected day. Days before you started and future days stay neutral.
+- **You** — target, body numbers, sources, privacy, and the actual version.
+- **Onboarding** — your target, height, weight, and age, with the target editable.
+
+It is always dark, uses Bedrock (Sand on Basalt), and has no account, analytics, ads, or paywall.
+
+## Barcode scanning
+
+The scan button uses Google's code scanner, so Katori does not request camera permission. A found
+barcode is looked up on **Open Food Facts**; if the product is missing, Katori lets you add it from
+the label. Products you add or scan are cached locally, so the next lookup is offline.
+
+The only network permission is `INTERNET`, and the only request is the barcode lookup. Nothing from
+your log is sent.
+
+## Run it
+
+```bash
+./gradlew :app:assembleDebug          # debug APK
+./gradlew :app:installDebug           # install on the connected device
+./gradlew :app:testDebugUnitTest      # JVM tests
+./gradlew :app:lintDebug              # Android lint
+./gradlew :app:assembleRelease        # minified release APK, debug-signed
+```
+
+Requires JDK 17+ and the Android SDK. The SDK path lives in the gitignored `local.properties`.
+Bedrock is fetched from `https://redfox-oss.github.io/bedrock/maven`; to build against a sibling
+checkout, add `-PlocalBedrock`.
+
+## Food data
+
+- **Basics** use the Indian Food Composition Tables 2017 (NIN), adjusted to a cooked portion.
+- **Home dishes** are recipe estimates built from IFCT ingredients.
+- **Bengaluru, street, and pub plates** are portion-based restaurant estimates. Restaurants do not
+  have one true number for a plate of biryani; the app says "estimate" instead of pretending.
+- **Packaged food** uses printed labels or Open Food Facts.
+
+The seed lives in
+[`FoodSeed.kt`](app/src/main/java/dev/redfox/katori/data/seed/FoodSeed.kt). It is inserted when the
+Room database is first created. Adding foods to an existing install needs a schema version bump and
+a migration or an explicit seed step — see `AGENTS.md`.
+
+## Layout
+
+```
+app/src/main/java/dev/redfox/katori/
+├── data/          Room, DataStore, Open Food Facts, seed data
+├── domain/        models + repository contracts
+├── presentation/  screens, ViewModels, navigation, pure search/status logic
+├── di/            Hilt modules
+└── ui/            theme, shared components, the katori ring
+```
+
+## Known limits
+
+- A 165-food library is a strong start, not every dish in India. Custom foods and barcode caching
+  are the escape hatch.
+- Restaurant and home values are estimates by design. The source line says so.
+- Katori is a journal, not medical advice. It holds the target you chose.
