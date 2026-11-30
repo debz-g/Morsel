@@ -10,6 +10,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import dev.redfox.katori.data.local.DailyTargetDao
+import dev.redfox.katori.data.local.DailyTargetEntity
 import dev.redfox.katori.domain.model.UserProfile
 import dev.redfox.katori.domain.repository.ProfileRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -18,12 +20,14 @@ import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.profileDataStore: DataStore<Preferences> by preferencesDataStore(name = "profile")
 
 class ProfileRepositoryImpl @Inject constructor(
     @param:ApplicationContext private val context: Context,
+    private val targetDao: DailyTargetDao,
 ) : ProfileRepository {
 
     override val profile: Flow<UserProfile> = context.profileDataStore.data
@@ -50,10 +54,14 @@ class ProfileRepositoryImpl @Inject constructor(
             }
             preferences[Keys.OnboardingComplete] = true
         }
+        val start = context.profileDataStore.data.first()[Keys.StartEpochDay] ?: LocalDate.now().toEpochDay()
+        targetDao.upsert(DailyTargetEntity(start, targetKcal.coerceIn(800, 6000)))
     }
 
     override suspend fun updateTarget(targetKcal: Int) {
-        context.profileDataStore.edit { it[Keys.TargetKcal] = targetKcal.coerceIn(800, 6000) }
+        val safe = targetKcal.coerceIn(800, 6000)
+        context.profileDataStore.edit { it[Keys.TargetKcal] = safe }
+        targetDao.upsert(DailyTargetEntity(LocalDate.now().toEpochDay(), safe))
     }
 
     override suspend fun updateProfile(heightCm: Int, weightKg: Double, age: Int) {

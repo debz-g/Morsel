@@ -8,9 +8,14 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -289,54 +294,66 @@ fun CustomFoodSheet(
         }
     }
 
-    BrSheet(visible = visible, onDismiss = onDismiss, title = "Add a food") {
+    BrSheet(
+        visible = visible,
+        onDismiss = onDismiss,
+        title = "Add a food",
+        modifier = Modifier.fillMaxHeight(0.9f),
+    ) {
         Text(
             "Use the label for a packet. For a home portion, it is fine to estimate — just say how you measured it.",
             style = type.body,
             color = colors.textSecondary,
         )
         Spacer(Modifier.height(BrSpacing.L))
-        BrTextField(
-            value = name,
-            onValueChange = { name = it; error = null },
-            label = "Food name",
-            placeholder = "e.g. Ma's aloo posto",
-        )
-        Spacer(Modifier.height(BrSpacing.M))
-        BrTextField(
-            value = localName,
-            onValueChange = { localName = it },
-            label = "Also called (optional)",
-            placeholder = "e.g. Aloo posto",
-        )
-        Spacer(Modifier.height(BrSpacing.M))
-        BrTextField(
-            value = serving,
-            onValueChange = { serving = it; error = null },
-            label = "One portion",
-            placeholder = "e.g. 1 katori (150 g)",
-        )
-        Spacer(Modifier.height(BrSpacing.M))
-        BrTextField(
-            value = kcal,
-            onValueChange = { text -> kcal = text.filter(Char::isDigit).take(5); error = null },
-            label = "Calories in that portion",
-            placeholder = "e.g. 220",
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        )
-        Spacer(Modifier.height(BrSpacing.M))
-        BrTextField(
-            value = barcode,
-            onValueChange = { barcode = it.filter(Char::isDigit).take(14) },
-            label = "Barcode (optional)",
-            placeholder = "Scan or type it",
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        )
-        if (error != null) {
-            Spacer(Modifier.height(BrSpacing.S))
-            Text(error.orEmpty(), style = type.caption, color = colors.critical)
+        Column(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+        ) {
+            BrTextField(
+                value = name,
+                onValueChange = { name = it; error = null },
+                label = "Food name",
+                placeholder = "e.g. Ma's aloo posto",
+            )
+            Spacer(Modifier.height(BrSpacing.M))
+            BrTextField(
+                value = localName,
+                onValueChange = { localName = it },
+                label = "Also called (optional)",
+                placeholder = "e.g. Aloo posto",
+            )
+            Spacer(Modifier.height(BrSpacing.M))
+            BrTextField(
+                value = serving,
+                onValueChange = { serving = it; error = null },
+                label = "One portion",
+                placeholder = "e.g. 1 katori (150 g)",
+            )
+            Spacer(Modifier.height(BrSpacing.M))
+            BrTextField(
+                value = kcal,
+                onValueChange = { text -> kcal = text.filter(Char::isDigit).take(5); error = null },
+                label = "Calories in that portion",
+                placeholder = "e.g. 220",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            )
+            Spacer(Modifier.height(BrSpacing.M))
+            BrTextField(
+                value = barcode,
+                onValueChange = { barcode = it.filter(Char::isDigit).take(14) },
+                label = "Barcode (optional)",
+                placeholder = "Scan or type it",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            )
+            if (error != null) {
+                Spacer(Modifier.height(BrSpacing.S))
+                Text(error.orEmpty(), style = type.caption, color = colors.critical)
+            }
+            Spacer(Modifier.height(BrSpacing.L))
         }
-        Spacer(Modifier.height(BrSpacing.L))
         BrButton(
             text = "Save food",
             onClick = {
@@ -359,6 +376,5 @@ fun CustomFoodSheet(
             },
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(BrSpacing.S))
     }
 }

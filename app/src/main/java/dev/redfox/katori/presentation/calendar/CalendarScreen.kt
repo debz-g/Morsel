@@ -76,7 +76,10 @@ fun CalendarScreen(
         }
         item(key = "calendar") {
             BrCard(
-                modifier = Modifier.padding(horizontal = BrSpacing.Gutter).padding(top = BrSpacing.M),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = BrSpacing.Gutter)
+                    .padding(top = BrSpacing.M),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp, vertical = BrSpacing.L),
             ) {
                 Row(
@@ -293,7 +296,7 @@ private fun SelectedDaySummary(state: CalendarUiState, modifier: Modifier = Modi
                         color = colors.textPrimary,
                     )
                     Text(
-                        "of ${formatKcal(state.profile.targetKcal)} kcal",
+                        "of ${formatKcal(state.selectedTargetKcal)} kcal",
                         style = type.caption,
                         color = colors.textTertiary,
                         modifier = Modifier.padding(bottom = 4.dp),

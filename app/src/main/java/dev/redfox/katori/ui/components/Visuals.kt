@@ -5,11 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Fastfood
 import androidx.compose.material.icons.outlined.Grain
 import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.SetMeal
 import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material.icons.outlined.SportsBar
 import androidx.compose.material3.Icon
@@ -28,8 +28,8 @@ import dev.redfox.katori.domain.model.FoodCategory
 
 val FoodCategory.icon: ImageVector
     get() = when (this) {
-        FoodCategory.BENGALI -> Icons.Outlined.Restaurant
-        FoodCategory.BENGALURU -> Icons.Outlined.Coffee
+        FoodCategory.BENGALI -> Icons.Outlined.SetMeal
+        FoodCategory.BENGALURU -> Icons.Outlined.Restaurant
         FoodCategory.STREET -> Icons.Outlined.Fastfood
         FoodCategory.PUB -> Icons.Outlined.SportsBar
         FoodCategory.PACKAGED -> Icons.Outlined.ShoppingBag

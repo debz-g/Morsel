@@ -35,7 +35,7 @@ numbers and understanding where they came from.
 
 `KatoriRing`: 32 radial ticks, major marks every quarter, a smooth arc inside them, and the
 percentage in the middle. It is a gauge you can read at a glance and a small piece of craft that
-makes the hero feel made for this app. On a large font it drops to 88dp and keeps only the percent.
+makes the hero feel made for this app. It is 100dp at normal type and drops to 88dp on a large font.
 
 ## Calendar semantics
 
@@ -48,7 +48,7 @@ makes the hero feel made for this app. On a large font it drops to 88dp and keep
 | Future | neutral | Not yet |
 | Before start | neutral | Katori was not tracking |
 
-The calendar never rewrites history when the target changes; new days use the new target.
+Each `daily_targets` row records the target from a date forward, so the calendar never rewrites history when the target changes; new days use the new target.
 
 ## References and what each contributed
 
@@ -79,8 +79,10 @@ come from extracted frames of the free preview, not from the paid library.
   lone spinner.
 - **Sheets:** add, edit, custom food, and barcode issue all use the same Bedrock overlay grammar.
 
-## Open design checks
+## Device verification
 
-- Device pass at 360dp and 200% font on the S23.
-- Verify the ring's tick density at 88dp on a large font.
-- Verify the barcode sheet's transition from Google's scanner back into the app.
+Verified on the Samsung S23 at 1080 x 2340, density 480, at the default and 200% font scale:
+onboarding, empty and logged Today, search, add and edit sheets, the custom-food form with the
+keyboard, barcode scanning and Open Food Facts lookup, target editing, the calendar, and You.
+The barcode sheet returns from Google's scanner into the add sheet correctly, and the custom form's
+Save action stays above the keyboard.

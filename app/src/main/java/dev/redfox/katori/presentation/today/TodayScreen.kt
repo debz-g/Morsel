@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.redfox.bedrock.components.BrButton
 import dev.redfox.bedrock.components.BrFab
 import dev.redfox.bedrock.components.BrIconButton
 import dev.redfox.bedrock.components.BrPage
@@ -36,8 +35,6 @@ import dev.redfox.bedrock.components.BrTag
 import dev.redfox.bedrock.components.IconButtonVariant
 import dev.redfox.bedrock.components.ListGroup
 import dev.redfox.bedrock.components.ListRow
-import dev.redfox.bedrock.components.ButtonSize
-import dev.redfox.bedrock.components.ButtonVariant
 import dev.redfox.bedrock.components.TagTone
 import dev.redfox.bedrock.navigation.brNavClearance
 import dev.redfox.bedrock.theme.BedrockTheme
@@ -95,21 +92,14 @@ fun TodayScreen(
                 )
             }
             item(key = "meals_header") {
-                Row(
-                    Modifier.fillMaxWidth()
+                Text(
+                    "Meals",
+                    style = type.label,
+                    color = colors.textSecondary,
+                    modifier = Modifier
                         .padding(horizontal = BrSpacing.Gutter)
                         .padding(top = BrSpacing.XL, bottom = BrSpacing.S),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    Text("Meals", style = type.label, color = colors.textSecondary)
-                    BrButton(
-                        text = "Find food",
-                        onClick = onFindFood,
-                        variant = ButtonVariant.Plain,
-                        size = ButtonSize.Medium,
-                    )
-                }
+                )
             }
             state.sections.forEach { section ->
                 item(key = "meal_${section.meal.name}") {

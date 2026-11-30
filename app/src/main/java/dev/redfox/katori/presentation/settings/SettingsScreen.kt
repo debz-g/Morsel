@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -232,42 +235,60 @@ private fun EditNumbersSheet(
         }
     }
 
-    BrSheet(visible = visible, onDismiss = onDismiss, title = "Your numbers") {
-        BrTextField(
-            value = target,
-            onValueChange = { target = it.filter(Char::isDigit).take(4); error = null },
-            label = "Daily target (kcal)",
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        )
-        Spacer(Modifier.height(BrSpacing.M))
-        Row(horizontalArrangement = Arrangement.spacedBy(BrSpacing.M)) {
+    BrSheet(
+        visible = visible,
+        onDismiss = onDismiss,
+        title = "Your numbers",
+        modifier = Modifier.fillMaxHeight(0.86f),
+    ) {
+        Column(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+        ) {
             BrTextField(
-                value = height,
-                onValueChange = { height = it.filter(Char::isDigit).take(3); error = null },
-                label = "Height (cm)",
+                value = target,
+                onValueChange = { target = it.filter(Char::isDigit).take(4); error = null },
+                label = "Daily target (kcal)",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.weight(1f),
             )
+            Spacer(Modifier.height(BrSpacing.M))
+            Row(horizontalArrangement = Arrangement.spacedBy(BrSpacing.M)) {
+                BrTextField(
+                    value = height,
+                    onValueChange = { height = it.filter(Char::isDigit).take(3); error = null },
+                    label = "Height (cm)",
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f),
+                )
+                BrTextField(
+                    value = age,
+                    onValueChange = { age = it.filter(Char::isDigit).take(3); error = null },
+                    label = "Age",
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.height(BrSpacing.M))
             BrTextField(
-                value = age,
-                onValueChange = { age = it.filter(Char::isDigit).take(3); error = null },
-                label = "Age",
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.weight(1f),
+                value = weight,
+                onValueChange = { weight = it.filter { ch -> ch.isDigit() || ch == '.' }.take(5); error = null },
+                label = "Weight (kg)",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            )
+            if (error != null) {
+                Spacer(Modifier.height(BrSpacing.S))
+                Text(error.orEmpty(), style = type.caption, color = colors.critical)
+            }
+            Spacer(Modifier.height(BrSpacing.L))
+            Text(
+                "Changing the target changes what a green day means. It does not rewrite past days.",
+                style = type.caption,
+                color = colors.textTertiary,
             )
         }
         Spacer(Modifier.height(BrSpacing.M))
-        BrTextField(
-            value = weight,
-            onValueChange = { weight = it.filter { ch -> ch.isDigit() || ch == '.' }.take(5); error = null },
-            label = "Weight (kg)",
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        )
-        if (error != null) {
-            Spacer(Modifier.height(BrSpacing.S))
-            Text(error.orEmpty(), style = type.caption, color = colors.critical)
-        }
-        Spacer(Modifier.height(BrSpacing.L))
         BrButton(
             text = "Save",
             onClick = {
@@ -287,12 +308,6 @@ private fun EditNumbersSheet(
                 }
             },
             modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(BrSpacing.S))
-        Text(
-            "Changing the target changes what a green day means. It does not rewrite past days.",
-            style = type.caption,
-            color = colors.textTertiary,
         )
     }
 }

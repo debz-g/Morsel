@@ -35,7 +35,8 @@ class SettingsViewModel @Inject constructor(
 
     fun save(targetKcal: Int, heightCm: Int, weightKg: Double, age: Int) {
         viewModelScope.launch {
-            profileRepository.completeOnboarding(targetKcal, heightCm, weightKg, age)
+            profileRepository.updateTarget(targetKcal)
+            profileRepository.updateProfile(heightCm, weightKg, age)
             effects.send(SettingsEffect.ShowToast("Your numbers are updated"))
         }
     }

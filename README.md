@@ -13,13 +13,26 @@ Katori does two things and tries to do them well:
    missed day, and today is open rather than failed.
 
 ## What is in the app
+## A look
+
+| Today | Find food |
+|---|---|
+| ![Today](docs/screenshots/today.png) | ![Find food](docs/screenshots/search.png) |
+
+| Calendar | You |
+|---|---|
+| ![Calendar](docs/screenshots/calendar.png) | ![You](docs/screenshots/you.png) |
+
+Screens from the Samsung S23 build, with a logged masala dosa.
+
 
 - **Today** — the remaining (or over) calories, a radial katori gauge, four meal groups, and an
   edit sheet for any entry.
 - **Find food** — search, filters for each shelf, recent foods, a curated starting set, custom
   foods, and barcode scanning for packaged products.
 - **Calendar** — a real month grid, this month's on-target / over / missed counts, and the entries
-  for any selected day. Days before you started and future days stay neutral.
+  for any selected day. Days before you started and future days stay neutral. Each day keeps the
+  target that applied to it, so changing the target does not re-colour history.
 - **You** — target, body numbers, sources, privacy, and the actual version.
 - **Onboarding** — your target, height, weight, and age, with the target editable.
 

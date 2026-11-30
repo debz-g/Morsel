@@ -30,7 +30,7 @@ debug signing key because there is no upload keystore yet.
 
 ## Architecture
 
-- `data/local` — Room entities, DAOs, database (`version = 1`, `exportSchema = true`).
+- `data/local` — Room entities, DAOs, database (`version = 2`, `exportSchema = true`).
 - `data/repository` — maps Room/DataStore/network to domain models. Room rows read through `Flow`.
 - `data/remote/OpenFoodFactsClient.kt` — the only network call; parses `energy-kcal_100g`,
   `energy-kcal_serving`, `serving_quantity`, and kJ fallbacks.
@@ -49,6 +49,8 @@ Screens are stateless; navigation lives in `presentation/navigation/KatoriApp.kt
   onboarding and never rewritten.
 - Calendar: green when logged and `kcal <= target`; amber when logged and over; red when past and
   unlogged; today with no food is **open**, not red; future and pre-start days are neutral.
+- `daily_targets` stores the target effective from a date. `targetOn()` picks the latest row on or
+  before the day, so editing the target applies from today forward and past colours stay put.
 - One aura surface per screen. Today owns the drifting `AuraCard`; nowhere else drifts.
 - The signature component is `ui/components/KatoriRing.kt`: ticked radial gauge, gliding arc.
   It is a design decision, not a chart library. Keep it token-driven.
@@ -61,6 +63,8 @@ Screens are stateless; navigation lives in `presentation/navigation/KatoriApp.kt
 
 - The seed is inserted **only on database creation**. If you add rows to `FoodSeed` after an install
   exists, bump the Room version and add a migration/seed step; do not rely on reinstall.
+- Room is at version 2. `MIGRATION_1_2` creates `daily_targets` and seeds the known 2,155 kcal
+  baseline; later target edits add or replace a row dated today.
 - `barcode` has a unique index. Seeded barcodes must stay unique. A scanned product is cached as a
   normal `foods` row with `source = "Open Food Facts"`.
 - Logs snapshot `foodName`, `servingLabel`, and `caloriesPerServing`; editing a library food must not

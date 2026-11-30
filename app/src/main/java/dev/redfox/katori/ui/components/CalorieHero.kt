@@ -57,21 +57,36 @@ fun CalorieHero(
         drift = true,
         contentPadding = PaddingValues(BrSpacing.XL),
     ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = if (over > 0) "Over today" else "Left today",
-                style = type.caption,
-                color = colors.ink.copy(alpha = 0.72f),
-            )
-            Text(
-                text = if (hasLogs) "of ${formatKcal(target)} kcal" else "target ${formatKcal(target)} kcal",
-                style = type.caption,
-                color = colors.ink.copy(alpha = 0.6f),
-            )
+        if (largeType) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = if (over > 0) "Over today" else "Left today",
+                    style = type.caption,
+                    color = colors.ink.copy(alpha = 0.72f),
+                )
+                Text(
+                    text = if (hasLogs) "of ${formatKcal(target)} kcal" else "target ${formatKcal(target)} kcal",
+                    style = type.caption,
+                    color = colors.ink.copy(alpha = 0.6f),
+                )
+            }
+        } else {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = if (over > 0) "Over today" else "Left today",
+                    style = type.caption,
+                    color = colors.ink.copy(alpha = 0.72f),
+                )
+                Text(
+                    text = if (hasLogs) "of ${formatKcal(target)} kcal" else "target ${formatKcal(target)} kcal",
+                    style = type.caption,
+                    color = colors.ink.copy(alpha = 0.6f),
+                )
+            }
         }
         Spacer(Modifier.height(BrSpacing.S))
         Row(
@@ -80,19 +95,16 @@ fun CalorieHero(
             horizontalArrangement = Arrangement.spacedBy(BrSpacing.L),
         ) {
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    RollingNumber(
-                        text = formatKcal(if (over > 0) over else remaining),
-                        style = if (largeType) type.display else type.numeral,
-                        color = colors.ink,
-                    )
-                    Text(
-                        "kcal",
-                        style = type.caption,
-                        color = colors.ink.copy(alpha = 0.66f),
-                        modifier = Modifier.padding(bottom = 8.dp),
-                    )
-                }
+                RollingNumber(
+                    text = formatKcal(if (over > 0) over else remaining),
+                    style = if (largeType) type.display else type.numeral,
+                    color = colors.ink,
+                )
+                Text(
+                    "kcal",
+                    style = type.caption,
+                    color = colors.ink.copy(alpha = 0.66f),
+                )
                 Spacer(Modifier.height(BrSpacing.XS))
                 Text(
                     text = when {
@@ -109,7 +121,7 @@ fun CalorieHero(
                     progress = progress,
                     color = ringColor,
                     trackColor = track,
-                    size = 108.dp,
+                    size = 100.dp,
                     strokeWidth = 7.dp,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
