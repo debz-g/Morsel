@@ -27,8 +27,9 @@ Screens from the Samsung S23 build, with a logged 5 Star.
 
 - **Today** — the remaining (or over) calories, a radial gauge, three meal groups, and an
   edit sheet for any entry.
-- **Find food** — search, filters for each shelf, recent foods, a curated starting set, custom
-  foods, and barcode scanning for packaged products.
+- **Find food** — a scored, offline search with five shelf filters, one best match, grouped
+  packaged variants (pick the exact pack inside the card), recent foods, a curated starting set,
+  custom foods, and barcode scanning.
 - **Calendar** — a real month grid, this month's on-target / over / missed counts, and the entries
   for any selected day. Days before you started and future days stay neutral. Each day keeps the
   target that applied to it, so changing the target does not re-colour history.

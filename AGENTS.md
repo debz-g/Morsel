@@ -118,16 +118,29 @@ grammar. Do not copy paid or FFL assets. No third-party brand logos.
 
 ## Search
 
-Search is deliberately **not** a plain list of all 11,588 foods. The empty state shows Recent and a
-curated Start here; queries use `presentation/search/FoodSearch.kt` over the in-memory library and
-the category chips narrow the shelf. Start-here lookups prefer non-Open-Food-Facts rows so a
-packaged product with the same name cannot replace a curated dish.
+Search is an **offline scored index**, not a list of all 11,588 foods. The implementation lives in
+`presentation/search/FoodSearch.kt`; `FoodSearchIndex` is built once from the library and ranks exact
+name, name prefix, phrase, name tokens, brand, and aliases. Curated dishes get a small boost,
+ingredients are pushed down, and a short featured-name list keeps generic searches useful (for
+example, "dosa" surfaces Masala dosa before Jowar dosa and dosa batter).
 
-Known weakness: 11.5k rows with long multilingual `searchTerms` produce noisy matches and too many
-packaged variants (for example, many 5 Star pack sizes). When improving it, preserve the pure search
-function tests, rank exact/prefix/name/brand/alias matches, group packaged variants, and keep the
-empty state curated rather than dumping the library. Do not regress the offline behaviour or the
-source tags (Lab/Recipe/Label/Estimate).
+The empty state shows Recent and a curated Start here; Start-here lookups prefer non-Open-Food-Facts
+rows so a packaged product with the same name cannot replace a curated dish. Primary filters are
+`All`, `Dishes`, `Packaged`, `Ingredients`, and `My foods`. Query input is debounced by 140ms and
+scored on `Dispatchers.Default`.
+
+Packaged rows with the same brand and two-token product family are collapsed into one
+`SearchItem.Group` (for example, all of the 5 Star pack variants). The group card shows the variant count
+and calorie range; tapping opens a variant sheet, and picking a variant opens the normal Add food
+sheet. Results are capped at 200 items, with a best match followed by Dishes, Packaged, and
+Ingredients sections; each section previews four rows and can expand.
+
+Do not regress:
+- the pure engine tests in `FoodSearchTest` and the real-asset test in `FoodSearchLibraryTest`
+- offline behaviour and source tags (Lab/Recipe/Label/Estimate)
+- grouping by the entry's own brand tokens, not a global brand-word set: words like "star" are
+  brands somewhere in the catalogue and must not erase the "5 Star" family
+- the curated Start here over a same-named packaged row
 
 ## Data notes
 
