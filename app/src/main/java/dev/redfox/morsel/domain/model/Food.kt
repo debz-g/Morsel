@@ -15,5 +15,16 @@ data class Food(
     val isCustom: Boolean = false,
     val searchTerms: String = "",
 ) {
+    /** A short honesty label for the UI. */
+    val sourceTag: String
+        get() = when {
+            source.startsWith("IFCT") -> "Lab"
+            source.startsWith("INDB") -> "Recipe"
+            source == "Open Food Facts" -> "Label"
+            source == "Your entry" -> "Yours"
+            isEstimate -> "Estimate"
+            else -> "Label"
+        }
+
     fun kcalFor(servings: Double): Int = (kcal * servings).roundToInt()
 }

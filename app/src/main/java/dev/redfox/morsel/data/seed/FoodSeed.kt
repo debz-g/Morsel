@@ -323,6 +323,8 @@ object FoodSeed {
         packaged("Lay's India's Magic Masala", "Lay's", "1 small pack (26 g)", 140, null, "chips crisps"),
         packaged("Kurkure Masala Munch", "Kurkure", "1 pack (30 g)", 164, null, "snack"),
         packaged("Amul Taaza toned milk", "Amul Taaza", "1 glass (200 ml)", 116, null, "milk doodh"),
+        packaged("Cadbury 5 Star", "Cadbury", "1 bar (40 g)", 178, null, "5star five star chocolate toffee"),
+        packaged("Cadbury 5 Star 3D", "Cadbury", "1 bar (40 g)", 203, null, "5star five star chocolate"),
         packaged("Mineral water", "Water", "500 ml", 0, null, "paani"),
     )
 }

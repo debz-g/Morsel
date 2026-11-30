@@ -7,7 +7,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [FoodEntity::class, FoodLogEntity::class, DailyTargetEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class MorselDatabase : RoomDatabase() {
@@ -24,6 +24,14 @@ abstract class MorselDatabase : RoomDatabase() {
          * days already recorded; the first target edit adds a new row from that day onward.
          */
         /** Breakfast is no longer a meal; old entries become snacks. */
+        /** Imported library rows get a stable key so a re-import is idempotent. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE foods ADD COLUMN sourceKey TEXT")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_foods_sourceKey ON foods (sourceKey)")
+            }
+        }
+
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("UPDATE food_logs SET meal = 'SNACKS' WHERE meal = 'BREAKFAST'")

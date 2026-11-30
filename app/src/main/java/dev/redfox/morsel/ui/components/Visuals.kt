@@ -32,6 +32,8 @@ val FoodCategory.icon: ImageVector
         FoodCategory.PUB -> Icons.Outlined.SportsBar
         FoodCategory.PACKAGED -> Icons.Outlined.ShoppingBag
         FoodCategory.BASICS -> Icons.Outlined.Grain
+        FoodCategory.INGREDIENTS -> Icons.Outlined.Grain
+        FoodCategory.DISHES -> Icons.Outlined.Restaurant
         FoodCategory.CUSTOM -> Icons.Outlined.Edit
     }
 

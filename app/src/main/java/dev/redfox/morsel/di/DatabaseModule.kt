@@ -25,7 +25,11 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): MorselDatabase =
         Room.databaseBuilder(context, MorselDatabase::class.java, MorselDatabase.NAME)
-            .addMigrations(MorselDatabase.MIGRATION_1_2, MorselDatabase.MIGRATION_2_3)
+            .addMigrations(
+                MorselDatabase.MIGRATION_1_2,
+                MorselDatabase.MIGRATION_2_3,
+                MorselDatabase.MIGRATION_3_4,
+            )
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     FoodSeed.foods.forEach { seed ->

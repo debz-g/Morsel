@@ -92,7 +92,7 @@ fun AddFoodSheet(
                 )
             }
             BrTag(
-                text = if (food.isEstimate) "Estimate" else "Label",
+                text = food.sourceTag,
                 tone = if (food.isEstimate) TagTone.Caution else TagTone.Neutral,
             )
         }
@@ -128,8 +128,15 @@ fun AddFoodSheet(
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(BrSpacing.M))
+        val sourceDetail = when {
+            food.sourceTag == "Lab" -> "Measured composition from IFCT 2017, per 100 g."
+            food.sourceTag == "Recipe" -> "Calculated from the INDB 2024 recipe database."
+            food.source == "Open Food Facts" -> "Crowd-sourced label data from Open Food Facts; check the pack."
+            food.isEstimate -> "Portion and recipe vary, so treat this as a guide."
+            else -> "Taken from the product label."
+        }
         Text(
-            "Source: ${food.source}. ${if (food.isEstimate) "Portion and recipe vary, so treat this as a guide." else "Taken from the product label."}",
+            "Source: ${food.source}. $sourceDetail",
             style = type.caption,
             color = colors.textTertiary,
         )

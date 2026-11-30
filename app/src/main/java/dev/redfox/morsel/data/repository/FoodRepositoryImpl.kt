@@ -50,6 +50,7 @@ class FoodRepositoryImpl @Inject constructor(
             source = "Your entry",
             isEstimate = false,
             barcode = cleanBarcode,
+            sourceKey = null,
             isCustom = true,
             searchTerms = buildString {
                 append(name.lowercase(Locale.ROOT))
@@ -103,6 +104,7 @@ private fun BarcodeProduct.toEntity(): FoodEntity {
         source = source,
         isEstimate = false,
         barcode = barcode,
+        sourceKey = if (barcode != null) "off:$barcode" else null,
         isCustom = false,
         searchTerms = listOfNotNull(displayName, brand, barcode).joinToString(" ").lowercase(Locale.ROOT),
         createdAt = System.currentTimeMillis(),

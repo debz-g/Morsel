@@ -34,8 +34,13 @@ fun FoodRow(
 ) {
     val colors = BedrockTheme.colors
     val type = BedrockTheme.typography
+    val context = food.localName ?: when (food.category) {
+        dev.redfox.morsel.domain.model.FoodCategory.INGREDIENTS -> "Ingredient"
+        dev.redfox.morsel.domain.model.FoodCategory.DISHES -> "Recipe"
+        else -> food.category.label
+    }
     val secondary = buildList {
-        add(food.localName ?: food.category.label)
+        add(context)
         add(food.servingLabel)
         if (food.isEstimate) add("estimate")
     }.joinToString(" · ")

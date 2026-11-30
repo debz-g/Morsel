@@ -4,9 +4,11 @@ package dev.redfox.morsel.domain.model
 enum class FoodCategory(val label: String) {
     BENGALI("Bengali"),
     BENGALURU("Bengaluru"),
+    DISHES("Indian dishes"),
     STREET("Street & chaat"),
     PUB("Restaurant & pub"),
     PACKAGED("Packaged"),
+    INGREDIENTS("Ingredients"),
     BASICS("Basics"),
     CUSTOM("My foods"),
     ;

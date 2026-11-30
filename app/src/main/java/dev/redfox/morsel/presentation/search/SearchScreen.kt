@@ -69,6 +69,7 @@ private val StartHere = listOf(
     "Paneer tikka",
     "Maggi Masala noodles",
     "Parle-G biscuits",
+    "Cadbury 5 Star",
     "Curd",
 )
 
@@ -205,10 +206,15 @@ fun SearchScreen(
                     SectionHeader(title = "Start here")
                 }
             }
-            val byName = state.allFoods.associateBy { it.name }
+            // Curated starters must win over a same-named packaged product from the large import.
+            val allByName = state.allFoods.associateBy { it.name }
+            val curatedByName = state.allFoods
+                .filter { it.source != "Open Food Facts" }
+                .associateBy { it.name }
             val recentIds = state.recentFoods.map { it.id }.toSet()
             items(
-                StartHere.mapNotNull { byName[it] }.filter { it.id !in recentIds },
+                StartHere.mapNotNull { curatedByName[it] ?: allByName[it] }
+                    .filter { it.id !in recentIds },
                 key = { "start_${it.id}" },
             ) { food ->
                 FoodCard(food = food, onClick = { viewModel.openFood(food) })
@@ -258,7 +264,7 @@ fun SearchScreen(
                 }
                 item(key = "result_note") {
                     Text(
-                        "Tap a food to choose the portion and meal. “Estimate” means the kitchen decides the number; “Label” comes from the packet.",
+                        "Tap a food for the portion and meal. Lab is a measured IFCT value, Recipe is the INDB dish database, Label is a packet, and Estimate is a kitchen plate.",
                         style = type.caption,
                         color = colors.textTertiary,
                         modifier = Modifier.padding(horizontal = BrSpacing.Gutter).padding(top = BrSpacing.M, bottom = BrSpacing.XXL),

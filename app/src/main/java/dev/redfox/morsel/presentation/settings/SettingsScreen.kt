@@ -142,12 +142,16 @@ fun SettingsScreen(
                 contentPadding = PaddingValues(14.dp),
             ) {
                 SourceLine(
-                    title = "Basics",
-                    body = "Indian Food Composition Tables 2017 from NIN, adjusted to a cooked portion.",
+                    title = "Basics and ingredients",
+                    body = "Indian Food Composition Tables 2017 from NIN. The Ingredients shelf is measured per 100 g.",
                 )
                 SourceLine(
                     title = "Home dishes",
                     body = "Recipe estimates built from IFCT ingredients. Your family's oil and portions will move the number.",
+                )
+                SourceLine(
+                    title = "Indian dishes",
+                    body = "The peer-reviewed INDB 2024 recipe databank, calculated per serving from weighed ingredients.",
                 )
                 SourceLine(
                     title = "Bengaluru, street, pub",
@@ -155,7 +159,7 @@ fun SettingsScreen(
                 )
                 SourceLine(
                     title = "Packaged food",
-                    body = "Printed labels, or Open Food Facts when you scan a barcode. Brands change recipes; check the pack.",
+                    body = "Printed labels plus a large Indian branded set from Open Food Facts (ODbL). Crowd-sourced data can age; check the pack.",
                     last = true,
                 )
             }

@@ -5,9 +5,9 @@ A quiet calorie journal for Indian food, built for one person: a Bengali in Beng
 
 Morsel does two things and tries to do them well:
 
-1. **Find the calories.** 165 Indian foods across Bengali home cooking, Bengaluru plates, street
-   and chaat, restaurant and pub food, packaged labels, and basics. Search by English, Bengali,
-   Hindi, or Kannada names. Every row carries its source and whether it is an estimate.
+1. **Find the calories.** **11,500+ foods**: 167 hand-written Bengali/Bengaluru dishes, 803
+   peer-reviewed INDB recipes, 542 IFCT ingredients, and 10,076 Indian packaged products. Search
+   by English, Bengali, Hindi, or Kannada names. Every row carries its source and confidence.
 2. **Track the day.** Add a portion to lunch, snacks, or dinner. Watch one big number
    and a ring. Look back at a calendar where green is at-or-below target, amber is over, red is a
    missed day, and today is open rather than failed.
@@ -22,7 +22,7 @@ Morsel does two things and tries to do them well:
 |---|---|
 | ![Calendar](docs/screenshots/calendar.png) | ![You](docs/screenshots/you.png) |
 
-Screens from the Samsung S23 build, with a logged idli.
+Screens from the Samsung S23 build, with a logged 5 Star.
 
 
 - **Today** — the remaining (or over) calories, a radial gauge, three meal groups, and an
@@ -71,10 +71,16 @@ checkout, add `-PlocalBedrock`.
   have one true number for a plate of biryani; the app says "estimate" instead of pretending.
 - **Packaged food** uses printed labels or Open Food Facts.
 
-The seed lives in
-[`FoodSeed.kt`](app/src/main/java/dev/redfox/morsel/data/seed/FoodSeed.kt). It is inserted when the
-Room database is first created. Adding foods to an existing install needs a schema version bump and
-a migration or an explicit seed step — see `AGENTS.md`.
+The 167 hand-written foods live in
+[`FoodSeed.kt`](app/src/main/java/dev/redfox/morsel/data/seed/FoodSeed.kt). The large imported library
+is [`food_import.tsv`](app/src/main/assets/food_import.tsv), regenerated with
+[`tools/import_food_data.py`](tools/import_food_data.py) and seeded once per asset version. It covers:
+
+- 542 IFCT 2017 ingredients, measured per 100 g (**Lab**)
+- 803 INDB 2024 recipes, calculated per serving (**Recipe**)
+- 10,076 Open Food Facts Indian packaged products (**Label**), with barcodes
+
+See [docs/DATA.md](docs/DATA.md) for the snapshot date, filters, and licences.
 
 ## Layout
 
@@ -89,7 +95,9 @@ app/src/main/java/dev/redfox/morsel/
 
 ## Known limits
 
-- A 165-food library is a strong start, not every dish in India. Custom foods and barcode caching
-  are the escape hatch.
+- 11,500+ foods is a large library, not every dish or every pack in India. Custom foods and
+  barcode lookup remain the escape hatch.
+- Open Food Facts is crowd-sourced; its rows are labelled **Label** and should be checked against
+  the pack. The IFCT and INDB rows are different confidence levels.
 - Restaurant and home values are estimates by design. The source line says so.
 - Morsel is a journal, not medical advice. It holds the target you chose.

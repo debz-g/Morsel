@@ -28,6 +28,11 @@ class FoodSeedTest {
     }
 
     @Test
+    fun hasTheChocolateThatStartedTheComplaint() {
+        assertTrue(FoodSeed.foods.any { it.name == "Cadbury 5 Star" && it.kcal > 0 })
+    }
+
+    @Test
     fun coversTheThreePlacesThisAppIsFor() {
         val categories = FoodSeed.foods.map { it.category }.toSet()
         assertTrue(categories.contains(FoodCategory.BENGALI))

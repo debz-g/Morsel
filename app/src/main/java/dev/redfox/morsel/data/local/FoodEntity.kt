@@ -8,7 +8,11 @@ import dev.redfox.morsel.domain.model.FoodCategory
 
 @Entity(
     tableName = "foods",
-    indices = [Index(value = ["barcode"], unique = true), Index(value = ["category"])],
+    indices = [
+        Index(value = ["barcode"], unique = true),
+        Index(value = ["sourceKey"], unique = true),
+        Index(value = ["category"]),
+    ],
 )
 data class FoodEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -20,6 +24,7 @@ data class FoodEntity(
     val source: String,
     val isEstimate: Boolean,
     val barcode: String?,
+    val sourceKey: String?,
     val isCustom: Boolean,
     val searchTerms: String,
     val createdAt: Long,
