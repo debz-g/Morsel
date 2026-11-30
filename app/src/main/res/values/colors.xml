@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="katori_background">#111112</color>
-    <color name="katori_icon_background">#1A1A1C</color>
+    <color name="morsel_background">#111112</color>
+    <color name="morsel_icon_background">#6E1222</color>
 </resources>

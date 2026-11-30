@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.redfox.katori"
+    namespace = "dev.redfox.morsel"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -15,16 +15,21 @@ android {
     }
 
     defaultConfig {
+        // Kept from the first build so the existing install, log, and target history survive the rename.
         applicationId = "dev.redfox.katori"
         minSdk = 31
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        debug {
+            // Install a preview copy beside the real app; the release id keeps your log.
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

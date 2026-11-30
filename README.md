@@ -1,18 +1,17 @@
-# Katori
+# Morsel
 
 A quiet calorie journal for Indian food, built for one person: a Bengali in Bengaluru with a
 **2,155 kcal** daily target.
 
-Katori does two things and tries to do them well:
+Morsel does two things and tries to do them well:
 
 1. **Find the calories.** 165 Indian foods across Bengali home cooking, Bengaluru plates, street
    and chaat, restaurant and pub food, packaged labels, and basics. Search by English, Bengali,
    Hindi, or Kannada names. Every row carries its source and whether it is an estimate.
-2. **Track the day.** Add a portion to breakfast, lunch, snacks, or dinner. Watch one big number
+2. **Track the day.** Add a portion to lunch, snacks, or dinner. Watch one big number
    and a ring. Look back at a calendar where green is at-or-below target, amber is over, red is a
    missed day, and today is open rather than failed.
 
-## What is in the app
 ## A look
 
 | Today | Find food |
@@ -23,10 +22,10 @@ Katori does two things and tries to do them well:
 |---|---|
 | ![Calendar](docs/screenshots/calendar.png) | ![You](docs/screenshots/you.png) |
 
-Screens from the Samsung S23 build, with a logged masala dosa.
+Screens from the Samsung S23 build, with a logged idli.
 
 
-- **Today** — the remaining (or over) calories, a radial katori gauge, four meal groups, and an
+- **Today** — the remaining (or over) calories, a radial gauge, three meal groups, and an
   edit sheet for any entry.
 - **Find food** — search, filters for each shelf, recent foods, a curated starting set, custom
   foods, and barcode scanning for packaged products.
@@ -36,12 +35,15 @@ Screens from the Samsung S23 build, with a logged masala dosa.
 - **You** — target, body numbers, sources, privacy, and the actual version.
 - **Onboarding** — your target, height, weight, and age, with the target editable.
 
-It is always dark, uses Bedrock (Sand on Basalt), and has no account, analytics, ads, or paywall.
+It is always dark, uses Bedrock (red on Basalt), and has no account, analytics, ads, or paywall.
+
+There is no breakfast row: the day is lunch, snacks, then dinner. Lunch defaults from 11:00,
+dinner from 21:00, and everything between is snacks. Old breakfast entries migrate to snacks.
 
 ## Barcode scanning
 
-The scan button uses Google's code scanner, so Katori does not request camera permission. A found
-barcode is looked up on **Open Food Facts**; if the product is missing, Katori lets you add it from
+The scan button uses Google's code scanner, so Morsel does not request camera permission. A found
+barcode is looked up on **Open Food Facts**; if the product is missing, Morsel lets you add it from
 the label. Products you add or scan are cached locally, so the next lookup is offline.
 
 The only network permission is `INTERNET`, and the only request is the barcode lookup. Nothing from
@@ -70,19 +72,19 @@ checkout, add `-PlocalBedrock`.
 - **Packaged food** uses printed labels or Open Food Facts.
 
 The seed lives in
-[`FoodSeed.kt`](app/src/main/java/dev/redfox/katori/data/seed/FoodSeed.kt). It is inserted when the
+[`FoodSeed.kt`](app/src/main/java/dev/redfox/morsel/data/seed/FoodSeed.kt). It is inserted when the
 Room database is first created. Adding foods to an existing install needs a schema version bump and
 a migration or an explicit seed step — see `AGENTS.md`.
 
 ## Layout
 
 ```
-app/src/main/java/dev/redfox/katori/
+app/src/main/java/dev/redfox/morsel/
 ├── data/          Room, DataStore, Open Food Facts, seed data
 ├── domain/        models + repository contracts
 ├── presentation/  screens, ViewModels, navigation, pure search/status logic
 ├── di/            Hilt modules
-└── ui/            theme, shared components, the katori ring
+└── ui/            theme, shared components, the calorie ring
 ```
 
 ## Known limits
@@ -90,4 +92,4 @@ app/src/main/java/dev/redfox/katori/
 - A 165-food library is a strong start, not every dish in India. Custom foods and barcode caching
   are the escape hatch.
 - Restaurant and home values are estimates by design. The source line says so.
-- Katori is a journal, not medical advice. It holds the target you chose.
+- Morsel is a journal, not medical advice. It holds the target you chose.

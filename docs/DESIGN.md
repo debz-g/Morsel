@@ -1,7 +1,7 @@
-# Katori — design direction
+# Morsel — design direction
 
-**Personality:** warm, steady, precise. A kitchen notebook, not a fitness dashboard.
-**Signature:** the katori ring — a ticked radial gauge that turns one calorie number into a single
+**Personality:** clean, quiet, precise. A one-line food journal, not a fitness dashboard.
+**Signature:** the calorie ring — a ticked radial gauge that turns one calorie number into a single
 instrument, with the day's figures below it.
 **Date:** 2026-11-30
 
@@ -13,14 +13,15 @@ numbers and understanding where they came from.
 
 ## System
 
-- **Design system:** Bedrock 0.2.0. Warm Sand accent on the Basalt neutral ramp, always dark.
-- **Colour:** accent Sand (`main`) and Ember (`partner`) inside the one hero aura. Green, amber,
-  and red appear only as calendar status, never as decoration.
+- **Design system:** Bedrock 0.2.0. Clear red accent on the Basalt neutral ramp, always dark.
+- **Colour:** red is the accent and the hero aura; green and amber are status only, and red doubles
+  as the missed-day status. The brand mark is a single 8dp dot.
 - **Type:** Bedrock's Inter scale. Hero numbers use the tabular `numeral`; changing figures never
   shift their neighbours. Sentence case throughout.
 - **Material:** one drifting `AuraCard` on Today; frosted glass only on the floating nav bar, top
   bar, and sheets. No glows; no shadows except Bedrock's neutral `floatShadow`.
-- **Shape:** Bedrock's concentric radii; cards 22dp, sheets 30dp, fields and icon tiles 16dp.
+- **Shape:** tight radii. Cards 10dp, the single hero 14dp, inner groups 8dp, sheets 30dp, fields
+  16dp. No oversized card corners.
 - **Spacing:** 4dp scale, 20dp page gutter, 40dp between sections.
 
 ## Motion
@@ -29,11 +30,11 @@ numbers and understanding where they came from.
   `RollingNumber`. They read from the same total, so they cannot disagree.
 - Screen arrivals use Bedrock's calm fade/slide; sheets glide up; nothing overshoots.
 - Aura drift is the only ambient loop, and only on Today. It is read in draw, not composition.
-- The katori gauge's ticks are drawn; no animation loop beyond the arc.
+- The gauge's ticks are drawn; no animation loop beyond the arc.
 
 ## Signature moment
 
-`KatoriRing`: 32 radial ticks, major marks every quarter, a smooth arc inside them, and the
+`MorselRing`: 32 radial ticks, major marks every quarter, a smooth arc inside them, and the
 percentage in the middle. It is a gauge you can read at a glance and a small piece of craft that
 makes the hero feel made for this app. It is 100dp at normal type and drops to 88dp on a large font.
 
@@ -46,9 +47,9 @@ makes the hero feel made for this app. It is 100dp at normal type and drops to 8
 | Past, no log | red | Missed |
 | Today, no log | accent-tinted outline | Open, not failed |
 | Future | neutral | Not yet |
-| Before start | neutral | Katori was not tracking |
+| Before start | neutral | Morsel was not tracking |
 
-Each `daily_targets` row records the target from a date forward, so the calendar never rewrites history when the target changes; new days use the new target.
+Each `daily_targets` row records the target from a date forward, so the calendar never rewrites history when the target changes; new days use the new target. Month counts sit under the month name, so the calendar and selected day fit above the floating nav.
 
 ## References and what each contributed
 
@@ -62,7 +63,7 @@ Each `daily_targets` row records the target from a date forward, so the calendar
 | [Lucide](https://lucide.dev/) | 24dp, 1.75-stroke line-icon grammar; nav icons come from the Bedrock catalog's Lucide-derived set | Third-party icon packs |
 | [CTA.gallery](https://www.cta.gallery/cta-tips) | Direct, verb-led labels: "Start tracking", "Add to lunch", "Add from label" | Urgency or growth-style copy |
 | [Fontshare](https://fontshare.com/) | Reviewed the free family option | No FFL font is bundled; Bedrock's Inter is used, with its OFL licence already in the library |
-| [Coolors](https://coolors.co/) | Palette exploration discipline | No raw palette; Sand/Basalt come from Bedrock tokens |
+| [Coolors](https://coolors.co/) | Palette exploration discipline | No raw palette; red/Basalt come from Bedrock tokens |
 | [Grainient](https://grainient.supply/) | Grain as a material texture | No gradient asset; Bedrock's Haze noise provides the grain |
 
 Free pages only; no paid tier was accessed. The 60fps pages were video-only, so the claims above
@@ -81,8 +82,8 @@ come from extracted frames of the free preview, not from the paid library.
 
 ## Device verification
 
-Verified on the Samsung S23 at 1080 x 2340, density 480, at the default and 200% font scale:
-onboarding, empty and logged Today, search, add and edit sheets, the custom-food form with the
-keyboard, barcode scanning and Open Food Facts lookup, target editing, the calendar, and You.
-The barcode sheet returns from Google's scanner into the add sheet correctly, and the custom form's
-Save action stays above the keyboard.
+Verified on the Samsung S23 at 1080 x 2340, density 480. After the Morsel rename and red theme:
+release Search opens (the earlier crash was R8 stripping ML Kit registrars), the scanner opens,
+onboarding, Today with lunch/snacks/dinner, the calendar with the selected day above the nav, and
+You. Previous work also covered add/edit sheets, the custom-food form with the keyboard, barcode
+lookup, target history, and 200% font.

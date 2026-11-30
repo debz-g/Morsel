@@ -1,6 +1,6 @@
-# Katori — project guide
+# Morsel — project guide
 
-Katori is a personal, offline-first calorie journal for Indian food. The only user is Debayan: a
+Morsel is a personal, offline-first calorie journal for Indian food. The only user is Debayan: a
 Bengali living in Bengaluru, 186 cm, 117 kg, 25, with a 2,155 kcal daily target. Bengali home food
 and Bengaluru street/restaurant/pub food are first-class; packaged barcode lookup is the only
 network feature.
@@ -12,7 +12,8 @@ network feature.
 - Bedrock `dev.redfox:bedrock` 0.2.0, Haze 1.7.2
 - Hilt 2.59.2, Room 2.7.1 with KSP and exported schemas, DataStore Preferences
 - Google code scanner 16.1.0 (no camera permission), Open Food Facts REST v2
-- Package `dev.redfox.katori`, app name "Katori"
+- Code package `dev.redfox.morsel`; install id stays `dev.redfox.katori` so the existing log updates in place
+- App name "Morsel"; database file stays `katori.db` for the same reason
 
 ## Commands
 
@@ -30,7 +31,7 @@ debug signing key because there is no upload keystore yet.
 
 ## Architecture
 
-- `data/local` — Room entities, DAOs, database (`version = 2`, `exportSchema = true`).
+- `data/local` — Room entities, DAOs, database (`version = 3`, `exportSchema = true`).
 - `data/repository` — maps Room/DataStore/network to domain models. Room rows read through `Flow`.
 - `data/remote/OpenFoodFactsClient.kt` — the only network call; parses `energy-kcal_100g`,
   `energy-kcal_serving`, `serving_quantity`, and kJ fallbacks.
@@ -40,31 +41,37 @@ debug signing key because there is no upload keystore yet.
   state where useful. Search filtering and calendar status are pure functions and unit-tested.
 - `di` — Hilt modules.
 
-Screens are stateless; navigation lives in `presentation/navigation/KatoriApp.kt`. Effects
+Screens are stateless; navigation lives in `presentation/navigation/MorselApp.kt`. Effects
 (toasts, navigation intent) go through `Channel` + `receiveAsFlow`. Use `hiltViewModel()`.
 
 ## Product invariants
 
 - Target default is **2,155 kcal**. Profile is DataStore-backed; `startEpochDay` is set once at
   onboarding and never rewritten.
+- Visible meals are **Lunch, Snacks, Dinner** only. Lunch 11:00–15:59, dinner 21:00–02:59, and
+  everything else snacks. Breakfast remains in the enum only for migration/read compatibility.
 - Calendar: green when logged and `kcal <= target`; amber when logged and over; red when past and
   unlogged; today with no food is **open**, not red; future and pre-start days are neutral.
 - `daily_targets` stores the target effective from a date. `targetOn()` picks the latest row on or
   before the day, so editing the target applies from today forward and past colours stay put.
 - One aura surface per screen. Today owns the drifting `AuraCard`; nowhere else drifts.
-- The signature component is `ui/components/KatoriRing.kt`: ticked radial gauge, gliding arc.
+- The signature component is `ui/components/MorselRing.kt`: ticked radial gauge, gliding arc.
   It is a design decision, not a chart library. Keep it token-driven.
 - Numbers use tabular styles (`numeral`, `figure`, `figureLarge`); all UI copy is sentence case.
+- Red accent on Basalt. Cards are `MorselShapes.Card` (10dp), hero 14dp, inner 8dp. The brand mark
+  is one 8dp dot, not a bowl.
 - No glows, no bouncy springs, no ripples. Use Bedrock `pressable`, `BrMotion`, `BrShapes`,
   `BrSpacing`, and `BedrockTheme.colors`; do not hard-code a hex or a magic animation.
+- Release R8 strips ML Kit component registrars unless the keep rules in `proguard-rules.pro` are
+  present. Search must not construct the scanner during composition; it is created on tap.
 - Sheets and dialogs are Bedrock overlays. Keep them composed and drive `visible`.
 
 ## Data traps
 
 - The seed is inserted **only on database creation**. If you add rows to `FoodSeed` after an install
   exists, bump the Room version and add a migration/seed step; do not rely on reinstall.
-- Room is at version 2. `MIGRATION_1_2` creates `daily_targets` and seeds the known 2,155 kcal
-  baseline; later target edits add or replace a row dated today.
+- Room is at version 3. `MIGRATION_1_2` creates `daily_targets`; `MIGRATION_2_3` moves old
+  breakfast logs to snacks. Later target edits add or replace a row dated today.
 - `barcode` has a unique index. Seeded barcodes must stay unique. A scanned product is cached as a
   normal `foods` row with `source = "Open Food Facts"`.
 - Logs snapshot `foodName`, `servingLabel`, and `caloriesPerServing`; editing a library food must not
@@ -76,7 +83,7 @@ Screens are stateless; navigation lives in `presentation/navigation/KatoriApp.kt
 ## Barcode / network
 
 - `INTERNET` is used only for `world.openfoodfacts.org`. No analytics, no ads, no account.
-- Google code scanner handles the camera UI; Katori does not request `CAMERA`.
+- Google code scanner handles the camera UI; Morsel does not request `CAMERA`.
 - Lookups run on `Dispatchers.IO`; cancellation must not be swallowed.
 - If Open Food Facts has no product or no usable calories, the UI offers "add from label" rather
   than inventing a number.

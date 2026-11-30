@@ -4,40 +4,5 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- steam -->
-    <path
-        android:pathData="M45,39 C40,34 45,30 41,25"
-        android:strokeColor="#F7DEA8"
-        android:strokeWidth="3.2"
-        android:strokeLineCap="round"
-        android:fillColor="#00000000" />
-    <path
-        android:pathData="M54,37 C49,31 54,27 50,21"
-        android:strokeColor="#E3B04F"
-        android:strokeWidth="3.2"
-        android:strokeLineCap="round"
-        android:fillColor="#00000000" />
-    <path
-        android:pathData="M63,39 C58,34 63,30 59,25"
-        android:strokeColor="#F7DEA8"
-        android:strokeWidth="3.2"
-        android:strokeLineCap="round"
-        android:fillColor="#00000000" />
-    <!-- bowl body -->
-    <path
-        android:fillColor="#E3B04F"
-        android:pathData="M27,48 C28,67 38,80 54,80 C70,80 80,67 81,48 C81,44 77,42 73,42 L35,42 C31,42 27,44 27,48 Z" />
-    <!-- rim -->
-    <path
-        android:fillColor="#F7DEA8"
-        android:pathData="M24,46 C24,41 29,38 35,38 L73,38 C79,38 84,41 84,46 C84,50 79,52 73,52 L35,52 C29,52 24,50 24,46 Z" />
-    <!-- inner shadow -->
-    <path
-        android:fillColor="#7A3212"
-        android:fillAlpha="0.55"
-        android:pathData="M33,47 C41,51 67,51 75,47 C75,49 74,50 73,50 L35,50 C34,50 33,49 33,47 Z" />
-    <!-- foot -->
-    <path
-        android:fillColor="#F7DEA8"
-        android:pathData="M46,79 L62,79 C60,84 57,86 54,86 C51,86 48,84 46,79 Z" />
+    <path android:fillColor="#F3F2EF" android:pathData="M54,54m-13,0a13,13 0,1 0,26 0a13,13 0,1 0,-26 0" />
 </vector>

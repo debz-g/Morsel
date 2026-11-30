@@ -25,7 +25,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Katori"
+rootProject.name = "Morsel"
 include(":app")
 
 // Build against a sibling Bedrock checkout while changing both together.
