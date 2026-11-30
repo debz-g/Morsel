@@ -80,7 +80,9 @@ is [`food_import.tsv`](app/src/main/assets/food_import.tsv), regenerated with
 - 803 INDB 2024 recipes, calculated per serving (**Recipe**)
 - 10,076 Open Food Facts Indian packaged products (**Label**), with barcodes
 
-See [docs/DATA.md](docs/DATA.md) for the snapshot date, filters, and licences.
+See [docs/DATA.md](docs/DATA.md) for the snapshot date, filters, and licences, and
+[docs/API_RESEARCH.md](docs/API_RESEARCH.md) for the nutrition-API comparison (and why the bundled
+library stays the primary source).
 
 ## Layout
 
