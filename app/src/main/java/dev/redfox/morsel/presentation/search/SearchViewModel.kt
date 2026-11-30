@@ -5,19 +5,22 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.redfox.morsel.domain.model.BarcodeLookupResult
 import dev.redfox.morsel.domain.model.Food
-import dev.redfox.morsel.domain.model.FoodCategory
 import dev.redfox.morsel.domain.model.MealType
 import dev.redfox.morsel.domain.repository.FoodRepository
 import dev.redfox.morsel.domain.repository.LogRepository
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 sealed interface BarcodeUiState {
     data object Idle : BarcodeUiState
@@ -29,9 +32,11 @@ sealed interface BarcodeUiState {
 data class SearchUiState(
     val allFoods: List<Food> = emptyList(),
     val recentFoods: List<Food> = emptyList(),
-    val visibleFoods: List<Food> = emptyList(),
     val query: String = "",
-    val category: FoodCategory? = null,
+    val scope: SearchScope = SearchScope.ALL,
+    val results: SearchResults = SearchResults(),
+    val expandedSections: Set<SearchSectionKind> = emptySet(),
+    val selectedGroup: SearchItem.Group? = null,
     val isLoading: Boolean = true,
     val selectedFood: Food? = null,
     val addSheetVisible: Boolean = false,
@@ -57,15 +62,18 @@ class SearchViewModel @Inject constructor(
     private val effects = Channel<SearchEffect>(Channel.BUFFERED)
     val effect = effects.receiveAsFlow()
 
+    private var index: FoodSearchIndex = FoodSearchIndex.build(emptyList())
+    private var searchJob: Job? = null
+
     init {
         viewModelScope.launch {
             foodRepository.observeAll().collect { foods ->
-                _uiState.update { state ->
-                    state.copy(
-                        allFoods = foods,
-                        visibleFoods = FoodSearch.filter(foods, state.query, state.category),
-                        isLoading = false,
-                    )
+                val newIndex = withContext(Dispatchers.Default) { FoodSearchIndex.build(foods) }
+                index = newIndex
+                val state = _uiState.value
+                val results = withContext(Dispatchers.Default) { newIndex.search(state.query, state.scope) }
+                _uiState.update {
+                    it.copy(allFoods = foods, results = results, isLoading = false)
                 }
             }
         }
@@ -76,18 +84,41 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    fun setQuery(query: String) = _uiState.update { state ->
-        state.copy(query = query, visibleFoods = FoodSearch.filter(state.allFoods, query, state.category))
+    fun setQuery(query: String) {
+        _uiState.update { it.copy(query = query, expandedSections = emptySet()) }
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            delay(140)
+            runSearch()
+        }
     }
 
-    fun setCategory(category: FoodCategory?) = _uiState.update { state ->
-        state.copy(category = category, visibleFoods = FoodSearch.filter(state.allFoods, state.query, category))
+    fun setScope(scope: SearchScope) {
+        _uiState.update { it.copy(scope = scope, expandedSections = emptySet()) }
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch { runSearch() }
+    }
+
+    fun toggleSection(kind: SearchSectionKind) {
+        _uiState.update { state ->
+            val expanded = state.expandedSections.toMutableSet()
+            if (!expanded.add(kind)) expanded.remove(kind)
+            state.copy(expandedSections = expanded)
+        }
     }
 
     fun setMeal(meal: MealType) = _uiState.update { it.copy(meal = meal) }
 
     fun openFood(food: Food) = _uiState.update {
-        it.copy(selectedFood = food, servings = 1.0, addSheetVisible = true)
+        it.copy(selectedGroup = null, selectedFood = food, servings = 1.0, addSheetVisible = true)
+    }
+
+    fun openGroup(group: SearchItem.Group) = _uiState.update { it.copy(selectedGroup = group) }
+
+    fun dismissGroup() = _uiState.update { it.copy(selectedGroup = null) }
+
+    fun pickVariant(food: Food) = _uiState.update {
+        it.copy(selectedGroup = null, selectedFood = food, servings = 1.0, addSheetVisible = true)
     }
 
     fun dismissAddFood() = _uiState.update { it.copy(addSheetVisible = false, selectedFood = null) }
@@ -164,5 +195,13 @@ class SearchViewModel @Inject constructor(
             else -> null
         } ?: return
         lookupBarcode(code)
+    }
+
+    private suspend fun runSearch() {
+        val state = _uiState.value
+        val results = withContext(Dispatchers.Default) { index.search(state.query, state.scope) }
+        _uiState.update {
+            if (it.query == state.query && it.scope == state.scope) it.copy(results = results) else it
+        }
     }
 }

@@ -1,20 +1,22 @@
 package dev.redfox.morsel.presentation.search
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Search
@@ -28,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,7 +48,9 @@ import dev.redfox.bedrock.components.ButtonSize
 import dev.redfox.bedrock.components.ButtonVariant
 import dev.redfox.bedrock.components.EmptyState
 import dev.redfox.bedrock.components.IconButtonVariant
-import dev.redfox.bedrock.components.SectionHeader
+import dev.redfox.bedrock.components.ListGroup
+import dev.redfox.bedrock.components.ListRow
+import dev.redfox.bedrock.effects.pressable
 import dev.redfox.bedrock.navigation.brNavClearance
 import dev.redfox.bedrock.theme.BedrockTheme
 import dev.redfox.bedrock.theme.BrSpacing
@@ -53,26 +58,30 @@ import dev.redfox.morsel.R
 import dev.redfox.morsel.domain.model.Food
 import dev.redfox.morsel.domain.model.FoodCategory
 import dev.redfox.morsel.domain.model.MealType
+import dev.redfox.morsel.presentation.common.formatKcal
 import dev.redfox.morsel.ui.components.AddFoodSheet
+import dev.redfox.morsel.ui.components.CategoryTile
 import dev.redfox.morsel.ui.components.CustomFoodSheet
 import dev.redfox.morsel.ui.components.FoodRow
+import dev.redfox.morsel.ui.theme.MorselShapes
 
 private val StartHere = listOf(
+    "Cadbury 5 Star",
+    "Masala dosa",
     "Steamed rice",
     "Masoor dal",
-    "Masala dosa",
     "Idli",
-    "Chicken biryani, Bengaluru",
-    "Phuchka",
-    "Filter coffee",
-    "Chicken wings",
-    "Paneer tikka",
     "Maggi Masala noodles",
     "Parle-G biscuits",
-    "Cadbury 5 Star",
+    "Filter coffee",
+    "Chicken biryani, Bengaluru",
+    "Phuchka",
+    "Chicken wings",
+    "Paneer tikka",
     "Curd",
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SearchScreen(
     pendingMeal: MealType?,
@@ -163,114 +172,28 @@ fun SearchScreen(
             )
         }
         item(key = "filters") {
-            Row(
+            FlowRow(
                 Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = BrSpacing.Gutter)
                     .padding(top = BrSpacing.M, bottom = BrSpacing.S),
                 horizontalArrangement = Arrangement.spacedBy(BrSpacing.S),
+                verticalArrangement = Arrangement.spacedBy(BrSpacing.S),
             ) {
-                BrChip(
-                    label = "All",
-                    selected = state.category == null,
-                    onClick = { viewModel.setCategory(null) },
-                )
-                FoodCategory.entries.forEach { category ->
-                    if (category != FoodCategory.CUSTOM || state.allFoods.any { it.category == category }) {
-                        BrChip(
-                            label = category.label,
-                            selected = state.category == category,
-                            onClick = {
-                                viewModel.setCategory(if (state.category == category) null else category)
-                            },
-                        )
-                    }
+                SearchScope.entries.forEach { scope ->
+                    BrChip(
+                        label = scope.label,
+                        selected = state.scope == scope,
+                        onClick = { viewModel.setScope(scope) },
+                    )
                 }
             }
         }
 
-        if (state.query.isBlank() && state.category == null) {
-            if (state.recentFoods.isNotEmpty()) {
-                item(key = "recent_header") {
-                    Box(Modifier.padding(horizontal = BrSpacing.Gutter).padding(top = BrSpacing.M)) {
-                        SectionHeader(title = "Recent")
-                    }
-                }
-                items(state.recentFoods, key = { "recent_${it.id}" }) { food ->
-                    FoodCard(food = food, onClick = { viewModel.openFood(food) })
-                }
-            }
-            item(key = "start_header") {
-                Box(Modifier.padding(horizontal = BrSpacing.Gutter).padding(top = BrSpacing.M)) {
-                    SectionHeader(title = "Start here")
-                }
-            }
-            // Curated starters must win over a same-named packaged product from the large import.
-            val allByName = state.allFoods.associateBy { it.name }
-            val curatedByName = state.allFoods
-                .filter { it.source != "Open Food Facts" }
-                .associateBy { it.name }
-            val recentIds = state.recentFoods.map { it.id }.toSet()
-            items(
-                StartHere.mapNotNull { curatedByName[it] ?: allByName[it] }
-                    .filter { it.id !in recentIds },
-                key = { "start_${it.id}" },
-            ) { food ->
-                FoodCard(food = food, onClick = { viewModel.openFood(food) })
-            }
-            item(key = "browse_hint") {
-                Text(
-                    "Pick a shelf above, or search for anything. ${state.allFoods.size} foods are already inside.",
-                    style = type.caption,
-                    color = colors.textTertiary,
-                    modifier = Modifier.padding(horizontal = BrSpacing.Gutter).padding(top = BrSpacing.M, bottom = BrSpacing.XXL),
-                )
-            }
+        if (state.query.isBlank()) {
+            emptyQueryContent(state, viewModel)
         } else {
-            item(key = "results_header") {
-                Row(
-                    Modifier.fillMaxWidth()
-                        .padding(horizontal = BrSpacing.Gutter)
-                        .padding(top = BrSpacing.L, bottom = BrSpacing.S),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    Text(
-                        if (state.query.isNotBlank()) "Results" else state.category?.label ?: "Foods",
-                        style = type.label,
-                        color = colors.textSecondary,
-                    )
-                    Text(
-                        if (state.visibleFoods.size == 1) "1 food" else "${state.visibleFoods.size} foods",
-                        style = type.caption,
-                        color = colors.textTertiary,
-                    )
-                }
-            }
-            if (state.visibleFoods.isEmpty()) {
-                item(key = "empty") {
-                    EmptyState(
-                        icon = rememberVectorPainter(Icons.Rounded.SearchOff),
-                        title = "Nothing matched",
-                        message = "Try a local name, or add the dish yourself with the calories you use.",
-                        actionLabel = "Add a food",
-                        onAction = { viewModel.showCustomFood() },
-                    )
-                }
-            } else {
-                items(state.visibleFoods, key = { it.id }) { food ->
-                    FoodCard(food = food, onClick = { viewModel.openFood(food) })
-                }
-                item(key = "result_note") {
-                    Text(
-                        "Tap a food for the portion and meal. Lab is a measured IFCT value, Recipe is the INDB dish database, Label is a packet, and Estimate is a kitchen plate.",
-                        style = type.caption,
-                        color = colors.textTertiary,
-                        modifier = Modifier.padding(horizontal = BrSpacing.Gutter).padding(top = BrSpacing.M, bottom = BrSpacing.XXL),
-                    )
-                }
-            }
+            resultsContent(state, viewModel)
         }
     }
 
@@ -283,6 +206,12 @@ fun SearchScreen(
         onMealChange = viewModel::setMeal,
         onServingsChange = viewModel::setServings,
         onAdd = viewModel::confirmAdd,
+    )
+
+    VariantSheet(
+        group = state.selectedGroup,
+        onDismiss = viewModel::dismissGroup,
+        onPick = viewModel::pickVariant,
     )
 
     CustomFoodSheet(
@@ -301,16 +230,318 @@ fun SearchScreen(
     )
 }
 
+private fun LazyListScope.emptyQueryContent(state: SearchUiState, viewModel: SearchViewModel) {
+    if (state.isLoading || state.allFoods.isEmpty()) {
+        item(key = "library_loading") {
+            Row(
+                Modifier.padding(horizontal = BrSpacing.Gutter, vertical = BrSpacing.XL),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(BrSpacing.M),
+            ) {
+                BrSpinner(size = 24.dp)
+                Text(
+                    "Loading the food library…",
+                    style = BedrockTheme.typography.body,
+                    color = BedrockTheme.colors.textSecondary,
+                )
+            }
+        }
+        return
+    }
+    val recent = state.recentFoods.filter { state.scope.accepts(it) }.take(4)
+    val allByName = state.allFoods.associateBy { it.name }
+    val curatedByName = state.allFoods
+        .filter { it.source != "Open Food Facts" }
+        .associateBy { it.name }
+    val recentIds = recent.map { it.id }.toSet()
+    val starts = StartHere.mapNotNull { curatedByName[it] ?: allByName[it] }
+        .filter { state.scope.accepts(it) && it.id !in recentIds }
+        .take(8)
+
+    if (recent.isNotEmpty()) {
+        item(key = "recent_header") {
+            Box(Modifier.padding(horizontal = BrSpacing.Gutter).padding(top = BrSpacing.M)) {
+                Text(
+                    "Recent",
+                    style = BedrockTheme.typography.label,
+                    color = BedrockTheme.colors.textSecondary,
+                )
+            }
+        }
+        items(recent, key = { "recent_${it.id}" }) { food ->
+            FoodCard(food = food, onClick = { viewModel.openFood(food) })
+        }
+    }
+    if (starts.isNotEmpty()) {
+        item(key = "start_header") {
+            Box(Modifier.padding(horizontal = BrSpacing.Gutter).padding(top = BrSpacing.M)) {
+                Text(
+                    "Start here",
+                    style = BedrockTheme.typography.label,
+                    color = BedrockTheme.colors.textSecondary,
+                )
+            }
+        }
+        items(starts, key = { "start_${it.id}" }) { food ->
+            FoodCard(food = food, onClick = { viewModel.openFood(food) })
+        }
+    }
+    if (recent.isEmpty() && starts.isEmpty()) {
+        item(key = "scope_hint") {
+            Text(
+                text = when (state.scope) {
+                    SearchScope.ALL -> "Search the library or scan a pack."
+                    SearchScope.DISHES -> "Search dishes, or scan a packaged product."
+                    SearchScope.PACKAGED -> "Search a pack, or scan its barcode."
+                    SearchScope.INGREDIENTS -> "Search an ingredient by name."
+                    SearchScope.MY_FOODS -> "You haven't added a food yet. Use + to create one."
+                },
+                style = BedrockTheme.typography.body,
+                color = BedrockTheme.colors.textSecondary,
+                modifier = Modifier.padding(horizontal = BrSpacing.Gutter).padding(top = BrSpacing.XL),
+            )
+        }
+    }
+    item(key = "browse_hint") {
+        Text(
+            "Type a dish, brand, local name, or barcode. ${formatKcal(state.allFoods.size)} foods are inside.",
+            style = BedrockTheme.typography.caption,
+            color = BedrockTheme.colors.textTertiary,
+            modifier = Modifier.padding(horizontal = BrSpacing.Gutter).padding(top = BrSpacing.M, bottom = BrSpacing.XXL),
+        )
+    }
+}
+
+private fun LazyListScope.resultsContent(state: SearchUiState, viewModel: SearchViewModel) {
+    val results = state.results
+    item(key = "results_header") {
+        Row(
+            Modifier.fillMaxWidth()
+                .padding(horizontal = BrSpacing.Gutter)
+                .padding(top = BrSpacing.L, bottom = BrSpacing.S),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            Text("Results", style = BedrockTheme.typography.label, color = BedrockTheme.colors.textSecondary)
+            Text(
+                text = if (results.capped) "${formatKcal(results.totalMatches)}+" else formatKcal(results.totalMatches),
+                style = BedrockTheme.typography.caption,
+                color = BedrockTheme.colors.textTertiary,
+            )
+        }
+    }
+    if (results.isEmpty) {
+        item(key = "empty") {
+            EmptyState(
+                icon = rememberVectorPainter(Icons.Rounded.SearchOff),
+                title = "Nothing matched",
+                message = "Try a shorter name, a brand, or a local name. You can also add the food yourself.",
+                actionLabel = "Add a food",
+                onAction = { viewModel.showCustomFood() },
+            )
+        }
+        return
+    }
+    results.best?.let { best ->
+        item(key = "best_header") {
+            Text(
+                "Best match",
+                style = BedrockTheme.typography.label,
+                color = BedrockTheme.colors.textSecondary,
+                modifier = Modifier.padding(horizontal = BrSpacing.Gutter).padding(top = BrSpacing.M, bottom = BrSpacing.S),
+            )
+        }
+        item(key = "best_${best.key}") {
+            SearchResultCard(
+                item = best,
+                onFood = viewModel::openFood,
+                onGroup = viewModel::openGroup,
+            )
+        }
+    }
+    results.sections.forEach { section ->
+        item(key = "section_${section.kind.name}") {
+            SearchSectionHeader(
+                section = section,
+                expanded = section.kind in state.expandedSections,
+                onToggle = { viewModel.toggleSection(section.kind) },
+            )
+        }
+        val expanded = section.kind in state.expandedSections
+        val shown = if (expanded) section.items else section.items.take(4)
+        items(shown, key = { it.key }) { item ->
+            SearchResultCard(
+                item = item,
+                onFood = viewModel::openFood,
+                onGroup = viewModel::openGroup,
+            )
+        }
+    }
+    item(key = "result_note") {
+        Text(
+            "Tap a food for the portion and meal. Lab is a measured IFCT value, Recipe is the INDB dish database, Label is a packet, and Estimate is a kitchen plate.",
+            style = BedrockTheme.typography.caption,
+            color = BedrockTheme.colors.textTertiary,
+            modifier = Modifier.padding(horizontal = BrSpacing.Gutter).padding(top = BrSpacing.M, bottom = BrSpacing.XXL),
+        )
+    }
+}
+
+@Composable
+private fun SearchSectionHeader(
+    section: SearchSection,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+) {
+    val colors = BedrockTheme.colors
+    val type = BedrockTheme.typography
+    Row(
+        Modifier.fillMaxWidth()
+            .padding(horizontal = BrSpacing.Gutter)
+            .padding(top = BrSpacing.L, bottom = BrSpacing.S),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        Column {
+            Text(section.kind.title, style = type.label, color = colors.textSecondary)
+            Text(
+                if (section.kind == SearchSectionKind.PACKAGED) {
+                    "${section.total} product families"
+                } else {
+                    "${section.total} ${if (section.total == 1) "food" else "foods"}"
+                },
+                style = type.caption,
+                color = colors.textTertiary,
+            )
+        }
+        if (section.total > 4) {
+            Text(
+                if (expanded) "Show less" else "See all",
+                style = type.caption,
+                color = colors.accentSoft,
+                modifier = Modifier
+                    .pressable(pressedScale = 0.95f, onClick = onToggle)
+                    .padding(8.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SearchResultCard(
+    item: SearchItem,
+    onFood: (Food) -> Unit,
+    onGroup: (SearchItem.Group) -> Unit,
+) {
+    when (item) {
+        is SearchItem.Single -> FoodCard(food = item.food, onClick = { onFood(item.food) })
+        is SearchItem.Group -> GroupCard(group = item, onClick = { onGroup(item) })
+    }
+}
+
 @Composable
 private fun FoodCard(food: Food, onClick: () -> Unit) {
     BrCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = BrSpacing.Gutter, vertical = BrSpacing.XS),
-        shape = dev.redfox.morsel.ui.theme.MorselShapes.Card,
+        shape = MorselShapes.Card,
         contentPadding = PaddingValues(0.dp),
     ) {
         FoodRow(food = food, onClick = onClick, showDivider = false)
+    }
+}
+
+@Composable
+private fun GroupCard(group: SearchItem.Group, onClick: () -> Unit) {
+    val colors = BedrockTheme.colors
+    val type = BedrockTheme.typography
+    val kcal = if (group.minKcal == group.maxKcal) {
+        "${group.minKcal} kcal"
+    } else {
+        "${group.minKcal}–${group.maxKcal} kcal"
+    }
+    BrCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = BrSpacing.Gutter, vertical = BrSpacing.XS),
+        shape = MorselShapes.Card,
+        contentPadding = PaddingValues(0.dp),
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .pressable(pressedScale = 0.99f, onClick = onClick)
+                .padding(horizontal = BrSpacing.L, vertical = BrSpacing.M),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(BrSpacing.M),
+        ) {
+            CategoryTile(FoodCategory.PACKAGED)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    group.title,
+                    style = type.label,
+                    color = colors.textPrimary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    listOfNotNull(group.brand, "${group.count} variants", kcal).joinToString(" · "),
+                    style = type.caption,
+                    color = colors.textSecondary,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun VariantSheet(
+    group: SearchItem.Group?,
+    onDismiss: () -> Unit,
+    onPick: (Food) -> Unit,
+) {
+    val colors = BedrockTheme.colors
+    val type = BedrockTheme.typography
+    BrSheet(
+        visible = group != null,
+        onDismiss = onDismiss,
+        title = group?.title ?: "Variants",
+    ) {
+        if (group != null) {
+            Text(
+                listOfNotNull(group.brand, "${group.count} variants").joinToString(" · "),
+                style = type.caption,
+                color = colors.textTertiary,
+            )
+            Spacer(Modifier.height(BrSpacing.M))
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 480.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                ListGroup(shape = MorselShapes.Inner) {
+                    group.foods.forEachIndexed { index, food ->
+                        ListRow(
+                            title = food.name,
+                            subtitle = "${food.servingLabel} · ${food.sourceTag}",
+                            value = "${formatKcal(food.kcal)} kcal",
+                            divider = index != group.foods.lastIndex,
+                            onClick = { onPick(food) },
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(BrSpacing.S))
+            Text(
+                "Pick the pack or portion you actually ate.",
+                style = type.caption,
+                color = colors.textTertiary,
+            )
+        }
     }
 }
 
