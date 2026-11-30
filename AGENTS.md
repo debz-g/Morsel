@@ -102,6 +102,41 @@ See `docs/DESIGN.md`. Bedrock is the system; 60fps's free Runmo readiness/days i
 contributed the single-instrument gauge and the big-number stepper. Lucide contributes the line-icon
 grammar. Do not copy paid or FFL assets. No third-party brand logos.
 
+## Repository and commits
+
+- Canonical repo: `https://github.com/debz-g/Morsel`, default branch `main`, remote `origin`.
+- GitHub identity is **debz-g** only. Never push with the work account; switch with
+  `gh auth switch --user debz-g` if needed.
+- Every commit is authored and committed by **Debayan G <debz.exe@gmail.com>**. Do not add
+  AI/assistant/co-author attribution, `Generated with` lines, or agent names anywhere in commit
+  messages, PR bodies, code, or docs.
+- Keep history in small, logical commits. Do not squash the existing history or force-push `main`.
+- Before pushing, verify:
+  `git log --format='%h %an <%ae> %cn <%ce> %s'` and `git status`.
+- The repository is public and had an unrelated `LICENSE` commit before the app history. Preserve
+  that history; reconcile with a normal merge, never a force push.
+
+## Search
+
+Search is deliberately **not** a plain list of all 11,588 foods. The empty state shows Recent and a
+curated Start here; queries use `presentation/search/FoodSearch.kt` over the in-memory library and
+the category chips narrow the shelf. Start-here lookups prefer non-Open-Food-Facts rows so a
+packaged product with the same name cannot replace a curated dish.
+
+Known weakness: 11.5k rows with long multilingual `searchTerms` produce noisy matches and too many
+packaged variants (for example, many 5 Star pack sizes). When improving it, preserve the pure search
+function tests, rank exact/prefix/name/brand/alias matches, group packaged variants, and keep the
+empty state curated rather than dumping the library. Do not regress the offline behaviour or the
+source tags (Lab/Recipe/Label/Estimate).
+
+## Data notes
+
+- Sources and counts: `docs/DATA.md`.
+- API evaluation: `docs/API_RESEARCH.md`.
+- Regenerate the imported library with `tools/import_food_data.py`; never hand-edit
+  `app/src/main/assets/food_import.tsv`.
+- `FoodAsset.VERSION` controls one-time import. Bump it when the asset changes.
+
 ## Verification
 
 Before claiming a change is done:
