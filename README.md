@@ -1,5 +1,11 @@
 # Morsel
 
+[![CI](https://github.com/debz-g/Morsel/actions/workflows/ci.yml/badge.svg)](https://github.com/debz-g/Morsel/actions/workflows/ci.yml)
+![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)
+[![Release](https://img.shields.io/github/v/release/debz-g/Morsel)](https://github.com/debz-g/Morsel/releases/latest)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+
 A quiet calorie journal for Indian food, built for one person: a Bengali in Bengaluru with a
 **2,155 kcal** daily target.
 
