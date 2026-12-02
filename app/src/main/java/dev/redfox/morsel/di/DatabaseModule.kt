@@ -14,6 +14,7 @@ import dev.redfox.morsel.data.local.DailyTargetDao
 import dev.redfox.morsel.data.local.FoodDao
 import dev.redfox.morsel.data.local.FoodLogDao
 import dev.redfox.morsel.data.local.MorselDatabase
+import dev.redfox.morsel.data.local.WorkoutLogDao
 import dev.redfox.morsel.data.seed.FoodSeed
 import javax.inject.Singleton
 
@@ -29,6 +30,7 @@ object DatabaseModule {
                 MorselDatabase.MIGRATION_1_2,
                 MorselDatabase.MIGRATION_2_3,
                 MorselDatabase.MIGRATION_3_4,
+                MorselDatabase.MIGRATION_4_5,
             )
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
@@ -63,4 +65,7 @@ object DatabaseModule {
 
     @Provides
     fun provideDailyTargetDao(database: MorselDatabase): DailyTargetDao = database.dailyTargetDao()
+
+    @Provides
+    fun provideWorkoutLogDao(database: MorselDatabase): WorkoutLogDao = database.workoutLogDao()
 }

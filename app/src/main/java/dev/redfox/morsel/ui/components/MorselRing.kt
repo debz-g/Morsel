@@ -36,10 +36,13 @@ fun MorselRing(
     modifier: Modifier = Modifier,
     size: Dp = 108.dp,
     strokeWidth: Dp = 7.dp,
+    /** False when the caller already supplies a smooth value (a linear countdown). */
+    glide: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val clamped = progress.coerceIn(0f, 1f)
-    val shown = animateFloatAsState(clamped, BrMotion.glide(), label = "morselRing")
+    val glided = animateFloatAsState(clamped, BrMotion.glide(), label = "morselRing")
+    val shown = if (glide) glided.value else clamped
     Box(
         modifier
             .size(size)
@@ -47,7 +50,7 @@ fun MorselRing(
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            val p = shown.value
+            val p = shown
             val stroke = strokeWidth.toPx()
             val center = Offset(this.size.width / 2f, this.size.height / 2f)
             val tickOuter = this.size.minDimension / 2f - 1.dp.toPx()

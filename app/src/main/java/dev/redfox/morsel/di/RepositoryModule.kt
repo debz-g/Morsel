@@ -9,11 +9,13 @@ import dev.redfox.morsel.data.repository.FoodRepositoryImpl
 import dev.redfox.morsel.data.repository.LogRepositoryImpl
 import dev.redfox.morsel.data.repository.ProfileRepositoryImpl
 import dev.redfox.morsel.data.repository.TargetRepositoryImpl
+import dev.redfox.morsel.data.repository.WorkoutRepositoryImpl
 import dev.redfox.morsel.domain.repository.BarcodeSource
 import dev.redfox.morsel.domain.repository.FoodRepository
 import dev.redfox.morsel.domain.repository.LogRepository
 import dev.redfox.morsel.domain.repository.ProfileRepository
 import dev.redfox.morsel.domain.repository.TargetRepository
+import dev.redfox.morsel.domain.repository.WorkoutRepository
 import javax.inject.Singleton
 
 @Module
@@ -30,6 +32,9 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun bindTargetRepository(impl: TargetRepositoryImpl): TargetRepository
+
+    @Binds @Singleton
+    abstract fun bindWorkoutRepository(impl: WorkoutRepositoryImpl): WorkoutRepository
 
     @Binds @Singleton
     abstract fun bindBarcodeSource(impl: OpenFoodFactsClient): BarcodeSource

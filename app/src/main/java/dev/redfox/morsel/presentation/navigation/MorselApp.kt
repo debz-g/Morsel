@@ -41,6 +41,7 @@ import dev.redfox.bedrock.theme.BedrockTheme
 import dev.redfox.morsel.R
 import dev.redfox.morsel.domain.model.MealType
 import dev.redfox.morsel.presentation.calendar.CalendarScreen
+import dev.redfox.morsel.presentation.exercise.ExerciseScreen
 import dev.redfox.morsel.presentation.search.SearchScreen
 import dev.redfox.morsel.presentation.settings.SettingsScreen
 import dev.redfox.morsel.presentation.today.TodayScreen
@@ -53,6 +54,7 @@ private enum class MorselTab(
 ) {
     TODAY("today", "Today", R.drawable.ic_nav_today),
     SEARCH("search", "Find food", R.drawable.ic_nav_search),
+    EXERCISE("exercise", "Exercise", R.drawable.ic_nav_exercise),
     CALENDAR("calendar", "Calendar", R.drawable.ic_nav_calendar),
     YOU("you", "You", R.drawable.ic_nav_you),
 }
@@ -116,6 +118,9 @@ fun MorselApp() {
                         onMealConsumed = { pendingMeal = null },
                         onToast = showToast,
                     )
+                }
+                composable(MorselTab.EXERCISE.route) {
+                    ExerciseScreen()
                 }
                 composable(MorselTab.CALENDAR.route) {
                     CalendarScreen()

@@ -31,7 +31,7 @@ debug signing key because there is no upload keystore yet.
 
 ## Architecture
 
-- `data/local` — Room entities, DAOs, database (`version = 4`, `exportSchema = true`).
+- `data/local` — Room entities, DAOs, database (`version = 5`, `exportSchema = true`).
 - `data/repository` — maps Room/DataStore/network to domain models. Room rows read through `Flow`.
 - `data/remote/OpenFoodFactsClient.kt` — the only network call; parses `energy-kcal_100g`,
   `energy-kcal_serving`, `serving_quantity`, and kJ fallbacks.
@@ -73,7 +73,7 @@ Screens are stateless; navigation lives in `presentation/navigation/MorselApp.kt
 
 - The seed is inserted **only on database creation**. If you add rows to `FoodSeed` after an install
   exists, bump the Room version and add a migration/seed step; do not rely on reinstall.
-- Room is at version 4. `MIGRATION_1_2` creates `daily_targets`; `MIGRATION_2_3` moves old
+- Room is at version 5. `MIGRATION_4_5` adds `workout_logs` (Exercise tab). `MIGRATION_1_2` creates `daily_targets`; `MIGRATION_2_3` moves old
   breakfast logs to snacks; `MIGRATION_3_4` adds `foods.sourceKey` and its unique index.
 - `barcode` has a unique index. Seeded barcodes must stay unique. A scanned product is cached as a
   normal `foods` row with `source = "Open Food Facts"`.
@@ -115,6 +115,13 @@ grammar. Do not copy paid or FFL assets. No third-party brand logos.
   `git log --format='%h %an <%ae> %cn <%ce> %s'` and `git status`.
 - The repository is public and had an unrelated `LICENSE` commit before the app history. Preserve
   that history; reconcile with a normal merge, never a force push.
+
+## Exercise
+
+Fifth tab. `domain/model/Workout.kt` holds the six-move `Circuit` and `planWorkout()`: 50s work, 30s rest
+between moves, 60s between rounds, in a 50-minute block = 6 rounds, 36 sets, exactly 50:00 (tested in
+`WorkoutPlanTest`). `workout_logs` is one row per day (rounds, walk minutes). The timer lives in
+`ExerciseViewModel`; each finished round is saved as it completes, so ending early loses nothing.
 
 ## Search
 
